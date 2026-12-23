@@ -1,11 +1,17 @@
 name: Dependabot auto-merge
 
 # Dependabot pull requests merge themselves once the required checks pass,
-# major updates included. This runs on a schedule and after every push to
-# main rather than on the pull request: a run started by Dependabot gets no
-# Actions secrets, and auto-merge enabled with GITHUB_TOKEN would land on main
-# without starting the workflows of that push. The app token avoids both.
+# major updates included. This runs when a pull request's validation
+# completes, after every push to main and on a schedule, rather than on the
+# pull request: a run started by Dependabot gets no Actions secrets, and
+# auto-merge enabled with GITHUB_TOKEN would land on main without starting
+# the workflows of that push. A workflow_run run gets the Actions secrets, and
+# the app token avoids both. The validation trigger queues a new pull request
+# at once; GitHub skips many scheduled runs, which alone left it open for hours.
 on:
+  workflow_run:
+    workflows: [PR Validation]
+    types: [completed]
   schedule:
     - cron: "17 */3 * * *"
   push:
@@ -56,9 +62,13 @@ jobs:
             fi
             # Required checks are strict: a pull request behind main must be
             # brought up to date, and Dependabot rebases on its own only on a
-            # conflict or at its next scheduled run.
+            # conflict. It is rebased onto main, never updated by merging main
+            # into it: a merge commit there would show released changes as new
+            # to the release tooling. `@dependabot rebase` is not an option, as
+            # Dependabot takes commands only from users with push access, not
+            # from an app. A conflicting pull request is left to Dependabot.
             if [ "$merge_state" = "BEHIND" ]; then
-              gh pr update-branch "$pr" || status=1
+              gh pr update-branch --rebase "$pr" || status=1
             fi
           done
           exit "$status"
