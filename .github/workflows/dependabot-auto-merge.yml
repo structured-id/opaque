@@ -62,9 +62,13 @@ jobs:
             fi
             # Required checks are strict: a pull request behind main must be
             # brought up to date, and Dependabot rebases on its own only on a
-            # conflict or at its next scheduled run.
+            # conflict. It is rebased onto main, never updated by merging main
+            # into it: a merge commit there would show released changes as new
+            # to the release tooling. `@dependabot rebase` is not an option, as
+            # Dependabot takes commands only from users with push access, not
+            # from an app. A conflicting pull request is left to Dependabot.
             if [ "$merge_state" = "BEHIND" ]; then
-              gh pr update-branch "$pr" || status=1
+              gh pr update-branch --rebase "$pr" || status=1
             fi
           done
           exit "$status"
