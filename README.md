@@ -99,6 +99,11 @@ is retried on another kernel. A kernel requested explicitly
 (`loadZkppClient({ kernel })`) is never replaced; asking for a WASM tier with no
 registered native kernel fails with `ZkppUnavailableError`.
 
+## Funding
+
+[Donate to Structured World](https://sw.foundation/donate?repo=structured-id%2Fopaque)
+to support open source development.
+
 ## License
 
 Apache-2.0. The ZKPP method is patent-protected; section 3 of the license
